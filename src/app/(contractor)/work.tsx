@@ -26,7 +26,7 @@ export default function FindWork() {
   const list = (jobs ?? []).filter((j) => filter === 'All' || j.prop_type === filter);
   return (
     <Screen onRefresh={load}>
-      <Greeting name={profile!.company || profile!.name} sub={v === 'verified' ? 'Verified contractor' : 'Welcome back'} onBell={() => router.push('/(contractor)/dashboard')} />
+      <Greeting name={profile!.name} sub={v === 'verified' ? 'Verified contractor' : 'Welcome back'} onBell={() => router.push('/(contractor)/dashboard')} />
       <Display>Steady, qualified{'\n'}jobs.</Display>
       <Row><Stat label="Open jobs" value={String(jobs?.length ?? '–')} /><Stat label="Quoted" value={String(mine.size)} /><Stat label="Status" value={v === 'verified' ? 'Verified' : v === 'pending' ? 'In review' : 'Not verified'} /></Row>
       {v !== 'verified' ? <Notice text={v === 'pending' ? 'Your documents are with our team. You can quote once they approve you.' : v === 'rejected' ? `Not approved${verification?.note ? ': ' + verification.note : ''}. Update your documents in Verification.` : 'Send your trade licence and insurance in the Verification tab to start quoting.'} /> : null}

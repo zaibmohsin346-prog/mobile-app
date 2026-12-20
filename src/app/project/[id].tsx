@@ -60,7 +60,7 @@ export default function ProjectScreen() {
       <H2>{p.title}</H2>
       <Row><Stat label="Area" value={p.area} /><Stat label="Budget" value={aed(p.budget)} /><Stat label="Timeline" value={`${p.days} days`} /></Row>
       <Body muted>{p.description}</Body>
-      <Card><Label muted>Permits & design scope</Label><Body>{p.permit}{p.design ? '. Includes interior design & lighting layout.' : '.'}</Body></Card>
+      <Card><Label muted>Permits & design scope</Label><Body>{[p.permit, p.design ? 'Includes interior design & lighting layout' : null].filter(Boolean).join('. ') || 'No permits or design work requested.'}</Body></Card>
       <Small muted>Posted {ago(p.created_at)}</Small>
 
       {p.awarded_to && (mine || p.awarded_to === profile!.id) ? <Button title="Open job & payments" onPress={() => router.push(`/job/${p.id}`)} /> : null}
