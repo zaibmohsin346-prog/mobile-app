@@ -1,18 +1,49 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StripeProvider } from '@stripe/stripe-react-native';
+import { Redirect, Stack, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Loading } from '@/components/ui';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { useT } from '@/lib/theme';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function Gate() {
+  const { session, profile, loading } = useAuth();
+  const seg = useSegments();
+  const t = useT();
+  if (loading) return <Loading />;
+  const at = seg[0] as string | undefined;
+  if (!session && at !== 'sign-in') return <Redirect href="/sign-in" />;
+  if (session && !profile && at !== 'onboarding') return <Redirect href="/onboarding" />;
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, contentStyle: { backgroundColor: t.bg }, headerBackTitle: 'Back' }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ title: 'Your account' }} />
+      <Stack.Screen name="(client)" options={{ headerShown: false }} />
+      <Stack.Screen name="(contractor)" options={{ headerShown: false }} />
+      <Stack.Screen name="project/[id]" options={{ title: 'Project' }} />
+      <Stack.Screen name="job/[id]" options={{ title: 'Job & payments' }} />
+      <Stack.Screen name="chat/[id]/[contractor]" options={{ title: 'Chat' }} />
+      <Stack.Screen name="quote/[id]" options={{ title: 'Your quote', presentation: 'modal' }} />
+      <Stack.Screen name="account" options={{ title: 'Account' }} />
+      <Stack.Screen name="admin" options={{ title: 'Admin' }} />
+    </Stack>
+  );
+}
+
+export default function Root() {
+  const t = useT();
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
+      <SafeAreaProvider>
+        <StripeProvider publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''} merchantIdentifier="merchant.ae.buildlink" urlScheme="buildlink">
+          <AuthProvider>
+            <StatusBar style="auto" />
+            <Gate />
+          </AuthProvider>
+        </StripeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

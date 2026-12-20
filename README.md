@@ -1,56 +1,50 @@
-# Welcome to your Expo app 👋
+# BuildLink
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+UAE renovation marketplace with stage-based escrow. Clients post projects, verified contractors quote, clients award a quote and pay into escrow by milestone (30 / 40 / 30), and money is released to the contractor as stages are completed. Admins verify contractors and settle disputes.
 
-## Get started
+**Stack:** Expo (React Native, expo-router) · Supabase (Postgres + row level security, auth, storage, realtime, Edge Functions) · Stripe (PaymentSheet + Connect Express payouts, AED).
 
-1. Install dependencies
+## Setup
 
-   ```bash
-   npm install
+### 1. Supabase
+1. Create a project at supabase.com.
+2. SQL editor → run `supabase/migrations/20261220000000_init.sql` (or `supabase db push`).
+3. Authentication → Providers → Email: enable, and set the email template to send the **OTP code** (`{{ .Token }}`).
+4. Sign up in the app once, then make yourself admin in the SQL editor:
+   ```sql
+   update profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');
    ```
 
-2. Start the app
-
+### 2. Stripe
+1. Enable **Connect** (Express) in your Stripe dashboard. The platform account must support AED.
+2. Set the function secrets (never commit these):
    ```bash
-   npx expo start
+   supabase secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_... PLATFORM_FEE_PCT=10 APP_RETURN_URL=buildlink://account
    ```
+3. Deploy the functions:
+   ```bash
+   supabase functions deploy create-payment-intent release-milestone connect-onboard resolve-dispute
+   supabase functions deploy stripe-webhook --no-verify-jwt
+   ```
+4. Stripe → Developers → Webhooks → add `https://YOUR-PROJECT.supabase.co/functions/v1/stripe-webhook` with events `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, `account.updated`.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### 3. App
 ```bash
-npm run reset-project
+cp .env.example .env   # fill in the three public keys
+npm install
+npx eas build --profile development --platform android   # or ios
+npx expo start --dev-client
 ```
+Stripe's native SDK does not run in Expo Go, so use a development build.
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## How money moves
+- Award → three milestones are created (30% / 40% / 30%), unlocking at stages Materials, Snagging and Handover.
+- Client funds a milestone → PaymentIntent charged to the platform → webhook marks it **funded**.
+- Client releases → transfer to the contractor's connected account minus the platform fee.
+- Dispute → stage changes and releases freeze until an admin refunds, releases, or orders rework.
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Project layout
+- `src/app` – screens (client tabs, contractor tabs, project, job & payments, chat, admin)
+- `src/lib` – Supabase client, auth, theme, file uploads
+- `supabase/migrations` – schema, policies, RPCs, storage buckets
+- `supabase/functions` – Stripe Edge Functions (Deno)
