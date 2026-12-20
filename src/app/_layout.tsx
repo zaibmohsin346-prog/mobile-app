@@ -1,3 +1,4 @@
+import { usePush } from '@/lib/push';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { Redirect, Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,6 +10,7 @@ import { useT } from '@/lib/theme';
 
 function Gate() {
   const { session, profile, loading } = useAuth();
+  usePush(profile?.id);
   const seg = useSegments();
   const t = useT();
   if (loading) return <Loading />;

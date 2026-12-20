@@ -1,10 +1,11 @@
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Switch } from 'react-native';
 import { Badge, Body, Button, Card, Display, Notice, Row, Screen, Small, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { callFn } from '@/lib/supabase';
+import { registerForPush } from '@/lib/push';
+import { callFn, supabase } from '@/lib/supabase';
 
 export default function Account() {
   const { profile, verification, session, signOut, refresh } = useAuth();
@@ -31,6 +32,16 @@ export default function Account() {
         {profile.company ? <Body>{profile.company}</Body> : null}
         <Small muted>{profile.mobile} · {session?.user.email}</Small>
         <Button kind="secondary" title="Edit details" onPress={() => router.push('/onboarding')} />
+      </Card>
+      <Card>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <Body style={{ flex: 1 }}>Notifications{'\n'}<Small muted>New quotes, messages, payments and disputes</Small></Body>
+          <Switch accessibilityLabel="Notifications" value={profile.notify} onValueChange={async (on) => {
+            await supabase.from('profiles').update({ notify: on }).eq('id', profile.id);
+            if (on && !(await registerForPush(profile.id))) Alert.alert('Notifications are off', 'Allow notifications for BuildLink in your phone settings.');
+            refresh();
+          }} />
+        </Row>
       </Card>
       {profile.role === 'contractor' ? (
         <Card>

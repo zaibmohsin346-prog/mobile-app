@@ -37,6 +37,15 @@ npx expo start --dev-client
 ```
 Stripe's native SDK does not run in Expo Go, so use a development build.
 
+## Push notifications
+1. Run `npx eas init` once so the app gets an EAS project id (needed for push tokens).
+2. Android: add your Firebase `google-services.json` to EAS credentials (`npx eas credentials`). iOS: EAS sets up the push key on your first build.
+3. Run `supabase/migrations/20261221000000_push.sql`. It turns on `pg_net`, and triggers send pushes through Expo for:
+   new quote → client · new message → the other person · job won → contractor · stage moved → client ·
+   payment in escrow / released → contractor · refund → client · verification decision → contractor ·
+   dispute opened → other party and admins · dispute resolved → both.
+Tapping a notification opens the right screen. People can switch them off in Profile. Pushes only arrive on real phones, not simulators.
+
 ## How money moves
 - Award → three milestones are created (30% / 40% / 30%), unlocking at stages Materials, Snagging and Handover.
 - Client funds a milestone → PaymentIntent charged to the platform → webhook marks it **funded**.

@@ -1,7 +1,7 @@
 export type Role = 'client' | 'contractor' | 'admin';
 export type Profile = {
   id: string; role: Role; name: string; mobile: string; company: string | null; licence: string | null;
-  trades: string[]; areas: string[]; work_photos: string[]; stripe_account_id: string | null; payouts_enabled: boolean;
+  trades: string[]; areas: string[]; work_photos: string[]; stripe_account_id: string | null; payouts_enabled: boolean; push_token: string | null; notify: boolean;
 };
 export type Verification = {
   contractor_id: string; company: string; licence: string; mobile: string; trades: string[]; areas: string[];
