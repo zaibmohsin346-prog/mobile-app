@@ -11,6 +11,7 @@ export default function Account() {
   const { profile, verification, session, signOut, refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [deleting, setDeleting] = useState(false);
   if (!profile) return null;
 
   const payouts = async () => {
@@ -54,7 +55,16 @@ export default function Account() {
       ) : null}
       {profile.role === 'admin' ? <Button kind="accent" title="Open admin console" onPress={() => router.push('/admin')} /> : null}
       {err ? <Notice tone="error" text={err} /> : null}
-      <Button kind="danger" title="Sign out" onPress={() => Alert.alert('Sign out?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: signOut }])} />
+      <Button kind="secondary" title="Sign out" onPress={() => Alert.alert('Sign out?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: signOut }])} />
+      <Button kind="danger" title="Delete account" busy={deleting} onPress={() => Alert.alert('Delete your account?',
+        'This permanently deletes your profile, projects, quotes, messages and uploaded files. It cannot be undone.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Delete', style: 'destructive', onPress: async () => {
+            setDeleting(true);
+            try { await callFn('delete-account', {}); await signOut(); }
+            catch (e: any) { Alert.alert('Could not delete account', e.message); } finally { setDeleting(false); }
+          } },
+        ])} />
     </Screen>
   );
 }

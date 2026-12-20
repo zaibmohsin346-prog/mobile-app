@@ -10,6 +10,14 @@ export default function SignIn() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [pwMode, setPwMode] = useState(false); // for accounts given a password, e.g. app review
+  const [password, setPassword] = useState('');
+  const passwordSignIn = async () => {
+    setBusy(true); setErr('');
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    setBusy(false);
+    if (error) setErr('Email or password is wrong.');
+  };
 
   const send = async () => {
     const e = email.trim().toLowerCase();
@@ -40,7 +48,13 @@ export default function SignIn() {
           ))}
         </Row>
         <Card>
-          {!sent ? (
+          {pwMode ? (
+            <>
+              <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
+              <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
+              <Button title="Sign in" onPress={passwordSignIn} busy={busy} disabled={!email.trim() || !password} />
+            </>
+          ) : !sent ? (
             <>
               <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="you@company.ae" />
               <Button title="Send sign-in code" onPress={send} busy={busy} />
@@ -53,6 +67,7 @@ export default function SignIn() {
               <Button title="Use a different email" kind="secondary" onPress={() => { setSent(false); setCode(''); }} />
             </>
           )}
+          <Button kind="secondary" title={pwMode ? 'Use an email code instead' : 'Sign in with a password'} onPress={() => { setPwMode(!pwMode); setErr(''); }} />
           {err ? <Notice tone="error" text={err} /> : null}
         </Card>
       </Screen>

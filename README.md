@@ -23,7 +23,7 @@ UAE renovation marketplace with stage-based escrow. Clients post projects, verif
    ```
 3. Deploy the functions:
    ```bash
-   supabase functions deploy create-payment-intent release-milestone connect-onboard resolve-dispute
+   supabase functions deploy create-payment-intent release-milestone connect-onboard resolve-dispute delete-account
    supabase functions deploy stripe-webhook --no-verify-jwt
    ```
 4. Stripe → Developers → Webhooks → add `https://YOUR-PROJECT.supabase.co/functions/v1/stripe-webhook` with events `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, `account.updated`.
@@ -36,6 +36,9 @@ npx eas build --profile development --platform android   # or ios
 npx expo start --dev-client
 ```
 Stripe's native SDK does not run in Expo Go, so use a development build.
+
+## Store submission
+See **STORE.md**. Run `supabase/migrations/20261222000000_account_deletion.sql` and deploy the `delete-account` function first.
 
 ## Push notifications
 1. Run `npx eas init` once so the app gets an EAS project id (needed for push tokens).
