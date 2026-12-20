@@ -1,14 +1,18 @@
 import { useColorScheme } from 'react-native';
 
+// BuildBid "Dusk" template: cool off-white + deep ocean teal + champagne gold (light),
+// slate-navy + champagne gold (dark). `hero` is the teal feature card used in both modes.
 const light = {
-  bg: '#E9E6DE', surface: '#F6F4EF', muted: '#DCD6CB', border: '#D6D1C6',
-  text: '#1C1C1C', sub: '#5E5A53', primary: '#1C1C1C', onPrimary: '#FFFFFF',
-  accent: '#E8F03C', onAccent: '#1C1C1C', success: '#2F6B4F', error: '#B83D0B',
+  bg: '#F1F3F3', surface: '#FFFFFF', muted: '#E6EAEB', border: '#D8DFE3',
+  text: '#1E293B', sub: '#526071', primary: '#0F4C5C', onPrimary: '#FFFFFF',
+  accent: '#E0C068', onAccent: '#1E293B', success: '#1F7A5C', error: '#B83D0B',
+  hero: '#0F4C5C', onHero: '#FFFFFF', heroSub: '#B9D0D5',
 };
 const dark: typeof light = {
-  bg: '#151515', surface: '#232323', muted: '#2E2E2E', border: '#333333',
-  text: '#F4F2EC', sub: '#A8A49C', primary: '#E8F03C', onPrimary: '#1C1C1C',
-  accent: '#E8F03C', onAccent: '#1C1C1C', success: '#4E9C77', error: '#F28B66',
+  bg: '#0F172A', surface: '#1E293B', muted: '#283548', border: '#334155',
+  text: '#F1F3F3', sub: '#94A3B8', primary: '#E0C068', onPrimary: '#1E293B',
+  accent: '#E0C068', onAccent: '#1E293B', success: '#3FA67F', error: '#F28B66',
+  hero: '#0F4C5C', onHero: '#FFFFFF', heroSub: '#B9D0D5',
 };
 export type Palette = typeof light;
 export const useT = (): Palette => (useColorScheme() === 'dark' ? dark : light);

@@ -66,7 +66,7 @@ export function BarChart({ data, format, height = 140, label }: {
 /**
  * Proportion bar for the dark payment card: released, held in escrow, and the
  * rest as an unfilled track. Amounts are printed above it, so colour is never
- * the only cue. Colours are fixed for the dark card surface (#1C1C1C).
+ * the only cue. Colours are fixed for the teal hero card (#0F4C5C) used in both themes.
  */
 export function EscrowBar({ total, released, escrow }: { total: number; released: number; escrow: number }) {
   const [w, setW] = useState(0);
@@ -79,15 +79,15 @@ export function EscrowBar({ total, released, escrow }: { total: number; released
     <View accessible accessibilityRole="progressbar"
       accessibilityLabel={`${pct(r)}% released, ${pct(e)}% in escrow, ${pct(1 - r - e)}% not yet funded`}
       onLayout={(ev) => setW(ev.nativeEvent.layout.width)} style={{ gap: 8 }}>
-      <View style={{ height: H, borderRadius: H / 2, backgroundColor: '#3A3A3A', overflow: 'hidden', flexDirection: 'row' }}>
-        {rw > 0 ? <View style={{ width: Math.max(0, rw - (ew > 0 ? GAP : 0)), backgroundColor: '#4E9C77', marginRight: ew > 0 ? GAP : 0 }} /> : null}
-        {ew > 0 ? <View style={{ width: Math.max(0, ew - GAP), backgroundColor: '#E8F03C', marginRight: GAP }} /> : null}
+      <View style={{ height: H, borderRadius: H / 2, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden', flexDirection: 'row' }}>
+        {rw > 0 ? <View style={{ width: Math.max(0, rw - (ew > 0 ? GAP : 0)), backgroundColor: '#FFFFFF', marginRight: ew > 0 ? GAP : 0 }} /> : null}
+        {ew > 0 ? <View style={{ width: Math.max(0, ew - GAP), backgroundColor: '#E0C068', marginRight: GAP }} /> : null}
       </View>
       <View style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap' }}>
-        {[['#4E9C77', `Released ${pct(r)}%`], ['#E8F03C', `In escrow ${pct(e)}%`], ['#3A3A3A', `Not funded ${pct(1 - r - e)}%`]].map(([c, l]) => (
+        {[['#FFFFFF', `Released ${pct(r)}%`], ['#E0C068', `In escrow ${pct(e)}%`], ['transparent', `Not funded ${pct(1 - r - e)}%`]].map(([c, l]) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c, borderWidth: c === '#3A3A3A' ? 1 : 0, borderColor: '#6B6B6B' }} />
-            <Small style={{ color: '#CFCAC0' }}>{l}</Small>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c, borderWidth: c === 'transparent' ? 1 : 0, borderColor: '#B9D0D5' }} />
+            <Small style={{ color: '#FFFFFF' }}>{l}</Small>
           </View>
         ))}
       </View>

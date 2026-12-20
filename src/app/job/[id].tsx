@@ -99,10 +99,10 @@ export default function Job() {
         <Button title="Chat" kind="secondary" style={{ flex: 1 }} onPress={() => router.push(`/chat/${p.id}/${p.awarded_to}`)} />
         {wa ? <Button title="WhatsApp" kind="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL(wa)} /> : null}
       </Row>
-      <Card style={{ backgroundColor: '#1C1C1C', borderColor: '#333333' }}>
+      <Card style={{ backgroundColor: t.hero, borderColor: t.hero }}>
         <Row>
           {[['Paid in', sum((m) => ['funded', 'released'].includes(m.status))], ['In escrow', sum((m) => m.status === 'funded')], ['Released', sum((m) => m.status === 'released')]].map(([l, v]) => (
-            <View key={l as string} style={{ flex: 1 }}><Small style={{ color: '#A8A49C' }}>{l as string}</Small><Title style={{ color: '#F6F4EF' }}>{aed(v as number)}</Title></View>
+            <View key={l as string} style={{ flex: 1 }}><Small style={{ color: t.heroSub }}>{l as string}</Small><Title style={{ color: t.onHero }}>{aed(v as number)}</Title></View>
           ))}
         </Row>
         <EscrowBar total={Number(p.award_price) || 0} released={sum((m) => m.status === 'released')} escrow={sum((m) => m.status === 'funded')} />

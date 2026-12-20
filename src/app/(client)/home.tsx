@@ -5,11 +5,13 @@ import { Badge, Body, Button, Card, Display, Empty, Greeting, Label, Row, Screen
 import { useAuth } from '@/lib/auth';
 import { aed, STAGES } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { useT } from '@/lib/theme';
 import type { Project } from '@/lib/types';
 
 type Row = Project & { quotes: { count: number }[] };
 
 export default function ClientHome() {
+  const t = useT();
   const { profile } = useAuth();
   const [list, setList] = useState<Row[] | null>(null);
 
@@ -32,9 +34,9 @@ export default function ClientHome() {
         <Stat label="Active jobs" value={String(active)} />
       </Row>
 
-      <Card style={{ backgroundColor: '#1C1C1C', borderColor: '#1C1C1C' }}>
-        <Label style={{ color: '#A8A49C' }}>UAE pre-qualified tendering</Label>
-        <Title style={{ color: '#F4F2EC', fontSize: 22, lineHeight: 28 }}>Post your job once. Compare verified contractors in hours.</Title>
+      <Card style={{ backgroundColor: t.hero, borderColor: t.hero }}>
+        <Label style={{ color: t.heroSub }}>UAE pre-qualified tendering</Label>
+        <Title style={{ color: t.onHero, fontSize: 22, lineHeight: 28 }}>Post your job once. Compare verified contractors in hours.</Title>
         <Button title="Post a job" kind="accent" onPress={() => router.push('/(client)/post')} style={{ alignSelf: 'flex-start' }} />
       </Card>
 
