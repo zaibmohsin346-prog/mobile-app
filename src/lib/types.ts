@@ -20,6 +20,7 @@ export type Quote = {
 export type Milestone = {
   id: string; project_id: string; idx: number; title: string; pct: number; amount: number; unlock_stage: number;
   status: 'unfunded' | 'processing' | 'funded' | 'released' | 'refunded';
+  funded_at?: string | null; released_at?: string | null;
 };
 export type Message = { id: string; project_id: string; contractor_id: string; sender_id: string; body: string; created_at: string };
 export type Dispute = {

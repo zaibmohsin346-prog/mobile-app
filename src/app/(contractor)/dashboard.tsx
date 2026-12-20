@@ -1,3 +1,4 @@
+import { BarChart, byMonth } from '@/components/charts';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -33,6 +34,12 @@ export default function Dashboard() {
       <Display>My jobs</Display>
       <Row><Stat label="Quotes sent" value={String(bids.length)} /><Stat label="Jobs won" value={String(jobs.length)} /></Row>
       <Row><Stat label="Paid out" value={aed(paid)} /><Stat label="In escrow for you" value={aed(held)} /></Row>
+      <Card>
+        <Title>Earnings, last 6 months</Title>
+        <BarChart label="Earnings paid out per month" format={aed}
+          data={byMonth(ms.filter((m) => m.status === 'released').map((m) => ({ at: m.released_at ?? null, amount: Number(m.amount) * 0.9 })))} />
+        <Small muted>After the 10% platform fee. Tap a month to see its total.</Small>
+      </Card>
       <Title>Active jobs</Title>
       {jobs.length === 0 ? <Empty text="No awarded jobs yet. When a client accepts your quote, it shows here." /> : null}
       {jobs.map((p) => (

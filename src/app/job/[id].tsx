@@ -1,3 +1,4 @@
+import { EscrowBar } from '@/components/charts';
 import { useStripe } from '@stripe/stripe-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -98,12 +99,13 @@ export default function Job() {
         <Button title="Chat" kind="secondary" style={{ flex: 1 }} onPress={() => router.push(`/chat/${p.id}/${p.awarded_to}`)} />
         {wa ? <Button title="WhatsApp" kind="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL(wa)} /> : null}
       </Row>
-      <Card style={{ backgroundColor: t.text, borderColor: t.text }}>
+      <Card style={{ backgroundColor: '#1C1C1C', borderColor: '#333333' }}>
         <Row>
           {[['Paid in', sum((m) => ['funded', 'released'].includes(m.status))], ['In escrow', sum((m) => m.status === 'funded')], ['Released', sum((m) => m.status === 'released')]].map(([l, v]) => (
-            <View key={l as string} style={{ flex: 1 }}><Small style={{ color: t.sub }}>{l as string}</Small><Title style={{ color: t.bg }}>{aed(v as number)}</Title></View>
+            <View key={l as string} style={{ flex: 1 }}><Small style={{ color: '#A8A49C' }}>{l as string}</Small><Title style={{ color: '#F6F4EF' }}>{aed(v as number)}</Title></View>
           ))}
         </Row>
+        <EscrowBar total={Number(p.award_price) || 0} released={sum((m) => m.status === 'released')} escrow={sum((m) => m.status === 'funded')} />
       </Card>
       {p.dispute_open ? <Notice tone="error" text="A dispute is open. Escrow is frozen and stages are paused while BuildLink reviews it. We contact both sides within one working day." /> : null}
       {dispute && !p.dispute_open ? <Small muted>Last dispute resolved: {dispute.resolution === 'refund' ? 'held funds refunded to the client' : dispute.resolution === 'release' ? 'held funds released to the contractor' : 're-work ordered'}.</Small> : null}

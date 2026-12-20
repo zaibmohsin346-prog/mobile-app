@@ -1,3 +1,4 @@
+import { BarChart, byWeek } from '@/components/charts';
 import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking } from 'react-native';
@@ -70,6 +71,11 @@ export default function Admin() {
       <Stack.Screen options={{ title: 'Admin' }} />
       <Row><Stat label="Pending checks" value={String(vs.length)} /><Stat label="Open disputes" value={String(ds.length)} /></Row>
       <Row><Stat label="Projects" value={String(ps.length)} /><Stat label="Awarded value" value={aed(value)} /></Row>
+      <Card>
+        <Title>Projects posted per week</Title>
+        <BarChart label="Projects posted per week" format={(n) => `${n} project${n === 1 ? '' : 's'}`} data={byWeek(ps.map((p) => p.created_at))} />
+        <Small muted>Last 8 weeks, labelled by the Monday each week starts.</Small>
+      </Card>
       <Chips items={['Verifications', 'Disputes', 'Projects']} value={[tab]} onChange={(x) => setTab(x[0])} />
       {tab === 'Verifications' ? (vs.length ? vs.map((v) => <Review key={v.contractor_id} v={v} done={load} />) : <Empty text="No documents waiting for review." />) : null}
       {tab === 'Disputes' ? (ds.length ? ds.map((d) => (
