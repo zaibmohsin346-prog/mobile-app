@@ -84,3 +84,9 @@ Reviewers can't receive email codes, so give them a password account:
 
 ## 9. Screenshots
 Needed: iPhone 6.9" (1320×2868) and Android phone (1080×1920 or larger), 3–8 each. Take them on a real build: Home, a project with quotes, Job & payments, Chat, Find work.
+
+## 10. Ready-made store images
+- `store/screenshots/ios/` – 5 App Store screenshots, 1320×2868 (iPhone 6.9")
+- `store/screenshots/android/` – 5 Play Store screenshots, 1080×1920
+- `store/graphics/play-feature-graphic.png` – Play feature graphic, 1024×500
+- `store/graphics/play-icon-512.png` – Play high-res icon, 512×512
