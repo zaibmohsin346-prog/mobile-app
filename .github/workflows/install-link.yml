@@ -1,0 +1,43 @@
+# Builds an installable Android app (APK) on Expo's servers and prints its install link.
+# One-time setup in GitHub → Settings → Secrets and variables → Actions:
+#   Secret   EXPO_TOKEN                       (expo.dev → Account settings → Access tokens)
+#   Variable EXPO_PUBLIC_SUPABASE_URL
+#   Variable EXPO_PUBLIC_SUPABASE_ANON_KEY
+#   Variable EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY (pk_test_... for testing)
+# Then: Actions → "App install link" → Run workflow.
+name: App install link
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: expo/expo-github-action@v8
+        with: { eas-version: latest, token: '${{ secrets.EXPO_TOKEN }}' }
+      - run: npm ci
+      - name: Link the Expo project
+        run: eas init --non-interactive --force
+      - name: Send the app's public settings to Expo
+        run: |
+          for n in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY; do
+            v="${!n}"; [ -n "$v" ] || { echo "::error::Missing repository variable $n"; exit 1; }
+            eas env:create --environment preview --name "$n" --value "$v" --visibility plaintext --force --non-interactive
+          done
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+      - name: Build the Android app
+        run: eas build --platform android --profile preview --non-interactive --wait --json > build.json
+      - name: Install link
+        run: |
+          url=$(node -p "require('./build.json')[0].artifacts.buildUrl")
+          page=$(node -p "'https://expo.dev/accounts/' + require('./build.json')[0].project.ownerAccount.name + '/projects/' + require('./build.json')[0].project.slug + '/builds/' + require('./build.json')[0].id")
+          echo "### Install link" >> $GITHUB_STEP_SUMMARY
+          echo "Open on an Android phone: $url" >> $GITHUB_STEP_SUMMARY
+          echo "Share page with QR code: $page" >> $GITHUB_STEP_SUMMARY
+          echo "APK: $url"; echo "Page: $page"
