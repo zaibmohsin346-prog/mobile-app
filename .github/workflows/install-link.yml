@@ -33,6 +33,21 @@ jobs:
           EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
       - name: Build the Android app
         run: eas build --platform android --profile preview --non-interactive --wait --json > build.json
+      - name: Show Expo build log (only if the build failed)
+        if: failure()
+        run: |
+          id=$(eas build:list --platform android --limit 1 --json --non-interactive | node -p "JSON.parse(require('fs').readFileSync(0))[0].id")
+          eas build:view "$id" --json > failed.json
+          node -e '
+            const b = require("./failed.json");
+            console.log("Status:", b.status, "| Error:", JSON.stringify(b.error));
+            for (const u of b.logFiles || []) console.log("LOG " + u);
+          ' | tee info.txt
+          grep '^LOG ' info.txt | cut -c5- | while read -r u; do curl -sL "$u" | node -e '
+            let d = ""; process.stdin.on("data", c => d += c).on("end", () => {
+              const lines = d.split("\n").map(l => { try { const j = JSON.parse(l); return (j.phase || "") + " | " + (j.msg || ""); } catch { return l; } });
+              console.log(lines.slice(-120).join("\n"));
+            });'; done
       - name: Install link
         run: |
           url=$(node -p "require('./build.json')[0].artifacts.buildUrl")
