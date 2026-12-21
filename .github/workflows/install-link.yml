@@ -49,9 +49,11 @@ jobs:
               console.log(lines.slice(-120).join("\n"));
             });'; done
       - name: Install link
+        env:
+          OWNER: zaibmohsin
         run: |
           url=$(node -p "require('./build.json')[0].artifacts.buildUrl")
-          page=$(node -p "'https://expo.dev/accounts/' + require('./build.json')[0].project.ownerAccount.name + '/projects/' + require('./build.json')[0].project.slug + '/builds/' + require('./build.json')[0].id")
+          page=$(node -p "const b=require('./build.json')[0]; 'https://expo.dev/accounts/'+((b.project&&b.project.ownerAccount&&b.project.ownerAccount.name)||process.env.OWNER)+'/projects/buildlink/builds/'+b.id")
           echo "### Install link" >> $GITHUB_STEP_SUMMARY
           echo "Open on an Android phone: $url" >> $GITHUB_STEP_SUMMARY
           echo "Share page with QR code: $page" >> $GITHUB_STEP_SUMMARY
