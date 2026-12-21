@@ -12,6 +12,8 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       - name: Gradle
-        run: cd android && ./gradlew assembleRelease --no-daemon 2>&1 | tee ../gradle.log; exit ${PIPESTATUS[0]}
+        run: |
+          cd android && ./gradlew assembleRelease --no-daemon 2>&1 | tee ../gradle.log; exit ${PIPESTATUS[0]}
       - if: failure()
-        run: grep -nE "FAILURE|What went wrong|error:|e: |Could not|> " gradle.log | head -80
+        run: |
+          grep -nE "FAILURE|What went wrong|error:|e: |Could not|> " gradle.log | head -80
