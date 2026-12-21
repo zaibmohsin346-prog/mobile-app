@@ -71,7 +71,8 @@
         {
           "color": "#0F4C5C"
         }
-      ]
+      ],
+      "./plugins/withNoReleaseLint"
     ],
     "experiments": {
       "typedRoutes": true,
