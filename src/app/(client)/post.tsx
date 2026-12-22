@@ -47,6 +47,10 @@ const STYLES: { name: string; img: number }[] = [
   { name: 'Minimal', img: require('../../../assets/styles/minimal.jpg') },
   { name: 'Industrial', img: require('../../../assets/styles/industrial.jpg') },
   { name: 'Scandinavian', img: require('../../../assets/styles/scandi.jpg') },
+  { name: 'Luxury', img: require('../../../assets/styles/luxury.jpg') },
+  { name: 'Coastal', img: require('../../../assets/styles/coastal.jpg') },
+  { name: 'Boho', img: require('../../../assets/styles/boho.jpg') },
+  { name: 'Japandi', img: require('../../../assets/styles/japandi.jpg') },
 ];
 
 const PROPS: { label: string; icon: Icon }[] = [
@@ -165,7 +169,7 @@ export default function PostJob() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {STYLES.map((s) => (
           <Pressable key={s.name} accessibilityRole="button" accessibilityLabel={s.name} onPress={() => { setStyle(s.name); setStep(3); }}
-            style={({ pressed }) => ({ width: '48%', aspectRatio: 4 / 3, borderRadius: 18, overflow: 'hidden', opacity: pressed ? 0.8 : 1,
+            style={({ pressed }) => ({ width: '48%', height: 130, borderRadius: 18, overflow: 'hidden', opacity: pressed ? 0.8 : 1,
               borderWidth: style === s.name ? 3 : 0, borderColor: t.accent })}>
             <Image source={s.img} contentFit="cover" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 8, backgroundColor: 'rgba(15,23,42,0.62)' }}>
