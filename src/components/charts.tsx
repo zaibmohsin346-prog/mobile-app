@@ -66,7 +66,7 @@ export function BarChart({ data, format, height = 140, label }: {
 /**
  * Proportion bar for the dark payment card: released, held in escrow, and the
  * rest as an unfilled track. Amounts are printed above it, so colour is never
- * the only cue. Colours are fixed for the teal hero card (#0F4C5C) used in both themes.
+ * the only cue. Colours are fixed for the green hero card (#2E4A28) used in both themes.
  */
 export function EscrowBar({ total, released, escrow }: { total: number; released: number; escrow: number }) {
   const [w, setW] = useState(0);
@@ -81,12 +81,12 @@ export function EscrowBar({ total, released, escrow }: { total: number; released
       onLayout={(ev) => setW(ev.nativeEvent.layout.width)} style={{ gap: 8 }}>
       <View style={{ height: H, borderRadius: H / 2, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden', flexDirection: 'row' }}>
         {rw > 0 ? <View style={{ width: Math.max(0, rw - (ew > 0 ? GAP : 0)), backgroundColor: '#FFFFFF', marginRight: ew > 0 ? GAP : 0 }} /> : null}
-        {ew > 0 ? <View style={{ width: Math.max(0, ew - GAP), backgroundColor: '#E0C068', marginRight: GAP }} /> : null}
+        {ew > 0 ? <View style={{ width: Math.max(0, ew - GAP), backgroundColor: '#A8CC6C', marginRight: GAP }} /> : null}
       </View>
       <View style={{ flexDirection: 'row', gap: 14, flexWrap: 'wrap' }}>
-        {[['#FFFFFF', `Released ${pct(r)}%`], ['#E0C068', `In escrow ${pct(e)}%`], ['transparent', `Not funded ${pct(1 - r - e)}%`]].map(([c, l]) => (
+        {[['#FFFFFF', `Released ${pct(r)}%`], ['#A8CC6C', `In escrow ${pct(e)}%`], ['transparent', `Not funded ${pct(1 - r - e)}%`]].map(([c, l]) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c, borderWidth: c === 'transparent' ? 1 : 0, borderColor: '#B9D0D5' }} />
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c, borderWidth: c === 'transparent' ? 1 : 0, borderColor: '#C6D6B6' }} />
             <Small style={{ color: '#FFFFFF' }}>{l}</Small>
           </View>
         ))}

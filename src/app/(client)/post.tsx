@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth';
 import { pickPhotos } from '@/lib/files';
 import { AREAS, SITE_VISIT_BUDGET, SITE_VISIT_DAYS } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
+import { font } from '@/lib/fonts';
 import { useT } from '@/lib/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
@@ -72,8 +73,8 @@ function Pick({ items, value, onPick, cols = 2 }: { items: { label: string; icon
               borderWidth: on ? 2.5 : 1, borderColor: on ? t.accent : t.border, opacity: pressed ? 0.75 : 1 })}>
             {on ? <Ionicons name="checkmark-circle" size={20} color={t.accent} style={{ position: 'absolute', top: 8, right: 8 }} /> : null}
             <Ionicons name={it.icon} size={cols === 3 ? 28 : 34} color={t.accent} />
-            <Text style={{ color: t.text, fontSize: cols === 3 ? 13 : 14, fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>{it.label}</Text>
-            {it.sub ? <Text style={{ color: t.sub, fontSize: 12, textAlign: 'center' }}>{it.sub}</Text> : null}
+            <Text style={[{ color: t.text, fontSize: cols === 3 ? 13 : 14, fontWeight: '700', textAlign: 'center' }, font('700')]} numberOfLines={2}>{it.label}</Text>
+            {it.sub ? <Text style={[{ color: t.sub, fontSize: 12, textAlign: 'center' }, font('400')]}>{it.sub}</Text> : null}
           </Pressable>
         );
       })}
@@ -142,7 +143,7 @@ export default function PostJob() {
             style={({ pressed }) => ({ width: '48%', height: 150, borderRadius: 18, overflow: 'hidden', opacity: pressed ? 0.8 : 1 })}>
             <Image source={s.img} contentFit="cover" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: 'rgba(15,23,42,0.62)' }}>
-              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }} numberOfLines={2}>{s.name}</Text>
+              <Text style={[{ color: '#fff', fontSize: 14, fontWeight: '700' }, font('700')]} numberOfLines={2}>{s.name}</Text>
             </View>
           </Pressable>
         ))}
@@ -154,7 +155,7 @@ export default function PostJob() {
             style={({ pressed }) => ({ width: '31%', minHeight: 92, padding: 10, borderRadius: 16, gap: 8, alignItems: 'center', justifyContent: 'center',
               backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
             <Ionicons name={s.icon} size={26} color={t.accent} />
-            <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>{s.name}</Text>
+            <Text style={[{ color: t.text, fontSize: 12, fontWeight: '600', textAlign: 'center' }, font('600')]} numberOfLines={2}>{s.name}</Text>
           </Pressable>
         ))}
       </View>
@@ -173,7 +174,7 @@ export default function PostJob() {
               borderWidth: style === s.name ? 3 : 0, borderColor: t.accent })}>
             <Image source={s.img} contentFit="cover" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 8, backgroundColor: 'rgba(15,23,42,0.62)' }}>
-              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{s.name}</Text>
+              <Text style={[{ color: '#fff', fontSize: 14, fontWeight: '700' }, font('700')]}>{s.name}</Text>
             </View>
           </Pressable>
         ))}
@@ -203,7 +204,7 @@ export default function PostJob() {
         {photos.length < 8 ? <Pressable onPress={add} disabled={uploading} accessibilityRole="button"
           style={{ height: 96, borderRadius: 16, borderWidth: 2, borderStyle: 'dashed', borderColor: t.accent, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <Ionicons name="camera" size={32} color={t.accent} />
-          <Text style={{ color: t.text, fontWeight: '700' }}>{uploading ? 'Uploading…' : 'Add photos of the space'}</Text>
+          <Text style={[{ color: t.text, fontWeight: '700' }, font('700')]}>{uploading ? 'Uploading…' : 'Add photos of the space'}</Text>
         </Pressable> : null}
       </Card>
       <Field label="Anything else? (optional)" value={note} onChangeText={setNote} multiline placeholder="e.g. Replace tiles and fix the shower" />

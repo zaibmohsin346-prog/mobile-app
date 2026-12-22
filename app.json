@@ -72,7 +72,8 @@
           "color": "#0F4C5C"
         }
       ],
-      "./plugins/withNoReleaseLint"
+      "./plugins/withNoReleaseLint",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,

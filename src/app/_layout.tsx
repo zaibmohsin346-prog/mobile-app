@@ -1,7 +1,9 @@
 import { usePush } from '@/lib/push';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { Redirect, Stack, useSegments } from 'expo-router';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
+import { FONTS, font } from '@/lib/fonts';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Loading } from '@/components/ui';
@@ -18,7 +20,7 @@ function Gate() {
   if (!session && at !== 'sign-in') return <Redirect href="/sign-in" />;
   if (session && !profile && at !== 'onboarding') return <Redirect href="/onboarding" />;
   return (
-    <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, contentStyle: { backgroundColor: t.bg }, headerBackTitle: 'Back' }}>
+    <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.text, headerTitleStyle: font('700'), contentStyle: { backgroundColor: t.bg }, headerBackTitle: 'Back' }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ title: 'Your account' }} />
@@ -36,13 +38,14 @@ function Gate() {
 
 export default function Root() {
   const t = useT();
+  const [fontsReady] = useFonts(FONTS);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }}>
       <SafeAreaProvider>
         <StripeProvider publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''} merchantIdentifier="merchant.ae.buildlink" urlScheme="buildlink">
           <AuthProvider>
             <StatusBar style="auto" />
-            <Gate />
+            {fontsReady ? <Gate /> : <Loading />}
           </AuthProvider>
         </StripeProvider>
       </SafeAreaProvider>

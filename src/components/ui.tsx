@@ -7,15 +7,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSignedUrl } from '@/lib/files';
+import { font } from '@/lib/fonts';
 import { R, useT } from '@/lib/theme';
 
 type TextProps = { children: ReactNode; style?: TextStyle | TextStyle[]; numberOfLines?: number; muted?: boolean };
 const make = (base: TextStyle) => ({ children, style, numberOfLines, muted }: TextProps) => {
   const t = useT();
-  return <RNText numberOfLines={numberOfLines} style={[{ color: muted ? t.sub : t.text }, base, style as TextStyle]}>{children}</RNText>;
+  const flat = StyleSheet.flatten([base, style as TextStyle]);
+  return <RNText numberOfLines={numberOfLines} style={[{ color: muted ? t.sub : t.text }, flat, font(flat?.fontWeight)]}>{children}</RNText>;
 };
-export const Display = make({ fontSize: 34, lineHeight: 38, fontWeight: '600', letterSpacing: -1 });
-export const H2 = make({ fontSize: 22, lineHeight: 28, fontWeight: '600', letterSpacing: -0.5 });
+export const Display = make({ fontSize: 34, lineHeight: 38, fontWeight: '800', letterSpacing: -1 });
+export const H2 = make({ fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.5 });
 export const Title = make({ fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2 });
 export const Body = make({ fontSize: 15, lineHeight: 22 });
 export const Small = make({ fontSize: 13, lineHeight: 18 });
@@ -42,7 +44,8 @@ export function Screen({ children, onRefresh, scroll = true, edges = ['top'] }: 
 
 export function Card({ children, style, onPress, accent }: { children: ReactNode; style?: ViewStyle; onPress?: () => void; accent?: boolean }) {
   const t = useT();
-  const s: ViewStyle = { backgroundColor: t.surface, borderRadius: R.card, padding: 16, gap: 12, borderWidth: 1, borderColor: accent ? t.text : t.border };
+  const s: ViewStyle = { backgroundColor: t.surface, borderRadius: R.card, padding: 16, gap: 12, borderWidth: accent ? 2 : 0, borderColor: t.accent,
+    shadowColor: '#1B2A18', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
   return onPress ? <Pressable onPress={onPress} style={({ pressed }) => [s, style, pressed && { opacity: 0.85 }]}>{children}</Pressable> : <View style={[s, style]}>{children}</View>;
 }
 
@@ -55,7 +58,7 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, icon,
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: disabled || busy }} disabled={disabled || busy} onPress={onPress}
       style={({ pressed }) => [{ minHeight: 52, borderRadius: R.pill, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, flexDirection: 'row', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }, style]}>
-      {busy ? <ActivityIndicator color={fg} /> : <RNText style={{ color: fg, fontSize: 15, fontWeight: '600' }}>{icon ? icon + '  ' : ''}{title}</RNText>}
+      {busy ? <ActivityIndicator color={fg} /> : <RNText style={[{ color: fg, fontSize: 15, fontWeight: '600' }, font('600')]}>{icon ? icon + '  ' : ''}{title}</RNText>}
     </Pressable>
   );
 }
@@ -66,8 +69,8 @@ export function Field({ label, error, ...p }: TextInputProps & { label: string; 
     <View style={{ gap: 6 }}>
       <Small style={{ fontWeight: '600' }}>{label}</Small>
       <TextInput placeholderTextColor={t.sub} {...p}
-        style={[{ minHeight: 52, borderRadius: R.field, borderWidth: 1, borderColor: error ? t.error : t.border, backgroundColor: t.surface, color: t.text, paddingHorizontal: 16, fontSize: 16 },
-          p.multiline && { minHeight: 110, paddingTop: 14, textAlignVertical: 'top' }, p.style as TextStyle]} />
+        style={[{ minHeight: 52, borderRadius: R.pill, borderWidth: error ? 1 : 0, borderColor: t.error, backgroundColor: t.surface, color: t.text, paddingHorizontal: 16, fontSize: 16, ...font('400') },
+          p.multiline && { minHeight: 110, borderRadius: R.field, paddingTop: 14, textAlignVertical: 'top' }, p.style as TextStyle]} />
       {error ? <Small style={{ color: t.error }}>{error}</Small> : null}
     </View>
   );
@@ -82,8 +85,8 @@ export function Chips({ items, value, onChange, multi }: { items: string[]; valu
         return (
           <Pressable key={i} accessibilityRole="button" accessibilityState={{ selected: on }}
             onPress={() => onChange(multi ? (on ? value.filter((x) => x !== i) : [...value, i]) : [i])}
-            style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? t.primary : t.surface, borderWidth: 1, borderColor: on ? t.primary : t.border }}>
-            <RNText style={{ color: on ? t.onPrimary : t.text, fontSize: 14, fontWeight: '500' }}>{i}</RNText>
+            style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: R.pill, justifyContent: 'center', backgroundColor: on ? t.primary : t.surface, borderWidth: 0 }}>
+            <RNText style={[{ color: on ? t.onPrimary : t.text, fontSize: 14, fontWeight: '500' }, font('500')]}>{i}</RNText>
           </Pressable>
         );
       })}
@@ -94,7 +97,7 @@ export function Chips({ items, value, onChange, multi }: { items: string[]; valu
 export function Badge({ text, tone = 'muted' }: { text: string; tone?: 'muted' | 'accent' | 'success' | 'error' | 'dark' }) {
   const t = useT();
   const [bg, fg] = { muted: [t.muted, t.text], accent: [t.accent, t.onAccent], success: [t.success, '#fff'], error: [t.error, '#fff'], dark: [t.text, t.bg] }[tone];
-  return <View style={{ backgroundColor: bg, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 5, alignSelf: 'flex-start' }}><RNText style={{ color: fg, fontSize: 12, fontWeight: '600' }}>{text}</RNText></View>;
+  return <View style={{ backgroundColor: bg, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 5, alignSelf: 'flex-start' }}><RNText style={[{ color: fg, fontSize: 12, fontWeight: '600' }, font('600')]}>{text}</RNText></View>;
 }
 
 export function Stat({ label, value }: { label: string; value: string }) {
@@ -125,14 +128,14 @@ export function Greeting({ name, sub = 'Welcome back', onBell }: { name: string;
     <Row style={{ justifyContent: 'space-between' }}>
       <Pressable onPress={() => router.push('/account')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }} accessibilityRole="button" accessibilityLabel="Account">
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <RNText style={{ color: t.onAccent, fontWeight: '700', fontSize: 17 }}>{ini}</RNText>
+          <RNText style={[{ color: t.onAccent, fontWeight: '700', fontSize: 17 }, font('700')]}>{ini}</RNText>
         </View>
         <View style={{ flexShrink: 1 }}><Title numberOfLines={1}>Hi, {name.split(' ')[0]}</Title><Small muted>{sub}</Small></View>
       </Pressable>
       {onBell ? (
         <Pressable onPress={onBell} accessibilityRole="button" accessibilityLabel="Updates"
           style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
-          <RNText style={{ fontSize: 20 }}>🔔</RNText>
+          <RNText style={[{ fontSize: 20 }, font('400')]}>🔔</RNText>
         </Pressable>
       ) : null}
     </Row>
@@ -167,7 +170,7 @@ export function SwipeButton({ label, onConfirm }: { label: string; onConfirm: ()
         {label}  ›››
       </Animated.Text>
       <Animated.View {...pan.panHandlers} style={{ position: 'absolute', left: 6, width: 52, height: 52, borderRadius: 26, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }] }}>
-        {busy ? <ActivityIndicator color={t.onAccent} /> : <Pressable onLongPress={fire} hitSlop={8}><RNText style={{ fontSize: 22, color: t.onAccent }}>›</RNText></Pressable>}
+        {busy ? <ActivityIndicator color={t.onAccent} /> : <Pressable onLongPress={fire} hitSlop={8}><RNText style={[{ fontSize: 22, color: t.onAccent }, font('400')]}>›</RNText></Pressable>}
       </Animated.View>
     </View>
   );
