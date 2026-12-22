@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Body, Card, Chips, Display, Empty, Greeting, Notice, Row, Screen, Small, Stat, StoredImage, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { aed, ago, PROP_TYPES } from '@/lib/format';
+import { aed, ago, PROP_TYPES, budgetText, daysText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Project } from '@/lib/types';
 
@@ -40,7 +40,7 @@ export default function FindWork() {
             <Badge text={mine.has(j.id) ? 'Quoted' : ago(j.created_at)} tone={mine.has(j.id) ? 'accent' : 'muted'} />
           </Row>
           <Body muted numberOfLines={3}>{j.description}</Body>
-          <Row><Stat label="Budget" value={aed(j.budget)} /><Stat label="Timeline" value={`${j.days} days`} /></Row>
+          <Row><Stat label="Budget" value={budgetText(j.budget)} /><Stat label="Timeline" value={daysText(j.days)} /></Row>
         </Card>
       ))}
     </Screen>

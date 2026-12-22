@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, View } from 'react-native';
 import { Badge, Body, Button, Card, Empty, H2, Label, Loading, Notice, Row, Screen, Small, Stat, StoredImage, SwipeButton, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { aed, ago, waLink } from '@/lib/format';
+import { aed, ago, waLink, budgetText, daysText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Project, Quote } from '@/lib/types';
 
@@ -58,7 +58,7 @@ export default function ProjectScreen() {
       ) : null}
       <Row style={{ flexWrap: 'wrap', gap: 8 }}><Badge text={p.service} /><Badge text={p.prop_type} />{p.status !== 'open' ? <Badge text={p.status === 'closed' ? 'Closed' : 'Awarded'} tone="accent" /> : null}</Row>
       <H2>{p.title}</H2>
-      <Row><Stat label="Area" value={p.area} /><Stat label="Budget" value={aed(p.budget)} /><Stat label="Timeline" value={`${p.days} days`} /></Row>
+      <Row><Stat label="Area" value={p.area} /><Stat label="Budget" value={budgetText(p.budget)} /><Stat label="Timeline" value={daysText(p.days)} /></Row>
       <Body muted>{p.description}</Body>
       <Card><Label muted>Permits & design scope</Label><Body>{[p.permit, p.design ? 'Includes interior design & lighting layout' : null].filter(Boolean).join('. ') || 'No permits or design work requested.'}</Body></Card>
       <Small muted>Posted {ago(p.created_at)}</Small>

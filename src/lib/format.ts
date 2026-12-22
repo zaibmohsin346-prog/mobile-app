@@ -1,4 +1,9 @@
 export const aed = (n: number | null | undefined) => 'AED ' + Math.round(Number(n) || 0).toLocaleString('en-US');
+// Projects posted without a budget: agreed at the site visit instead.
+export const SITE_VISIT_BUDGET = 100;
+export const SITE_VISIT_DAYS = 999;
+export const budgetText = (n: number | null | undefined) => (Number(n) <= SITE_VISIT_BUDGET ? 'At site visit' : aed(n));
+export const daysText = (d: number) => (d >= SITE_VISIT_DAYS ? 'At site visit' : `${d} days`);
 export const STAGES = ['Site visit', 'Materials', 'Work in progress', 'Snagging', 'Handover'];
 export const SERVICES = [
   'Kitchen renovation', 'Bathroom renovation', 'Full home renovation', 'Interior design & lighting', 'Office & commercial fit-out',

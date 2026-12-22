@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Body, Button, Card, Display, Field, Label, Notice, Row, Screen, Small, StoredImage } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { pickPhotos } from '@/lib/files';
-import { AREAS } from '@/lib/format';
+import { AREAS, SITE_VISIT_BUDGET, SITE_VISIT_DAYS } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { useT } from '@/lib/theme';
 
@@ -48,26 +48,11 @@ const STYLES: { name: string; img: number }[] = [
   { name: 'Industrial', img: require('../../../assets/styles/industrial.jpg') },
   { name: 'Scandinavian', img: require('../../../assets/styles/scandi.jpg') },
 ];
-const BUDGETS: { label: string; value: number }[] = [
-  { label: 'Under AED 5,000', value: 5000 },
-  { label: 'AED 5,000 – 20,000', value: 20000 },
-  { label: 'AED 20,000 – 50,000', value: 50000 },
-  { label: 'AED 50,000 – 150,000', value: 150000 },
-  { label: 'Over AED 150,000', value: 300000 },
-];
-const TIMES: { label: string; days: number }[] = [
-  { label: 'As soon as possible', days: 14 },
-  { label: 'Within a month', days: 30 },
-  { label: 'In 1–3 months', days: 90 },
-  { label: "I'm flexible", days: 120 },
-];
 
 const PROPS: { label: string; icon: Icon }[] = [
   { label: 'Villa', icon: 'home' }, { label: 'Apartment', icon: 'business' }, { label: 'Office', icon: 'briefcase' },
   { label: 'Hotel', icon: 'bed' }, { label: 'Retail', icon: 'storefront' },
 ];
-const BUDGET_ICONS: Icon[] = ['wallet-outline', 'cash-outline', 'cash', 'diamond-outline', 'diamond'];
-const TIME_ICONS: Icon[] = ['flash', 'calendar', 'calendar-outline', 'time-outline'];
 
 // A grid of big tappable picture cards. The chosen one gets a gold border and tick.
 function Pick({ items, value, onPick, cols = 2 }: { items: { label: string; icon: Icon; sub?: string }[]; value: string; onPick: (v: string) => void; cols?: number }) {
@@ -102,13 +87,11 @@ export default function PostJob() {
   const [prop, setProp] = useState('Villa');
   const [note, setNote] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
-  const [budget, setBudget] = useState('');
-  const [time, setTime] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState('');
 
-  const reset = () => { setStep(1); setService(''); setStyle(''); setNote(''); setPhotos([]); setBudget(''); setTime(''); setErr(''); };
+  const reset = () => { setStep(1); setService(''); setStyle(''); setNote(''); setPhotos([]); setErr(''); };
 
   const add = async () => {
     setUploading(true);
@@ -119,14 +102,12 @@ export default function PostJob() {
 
   const publish = async () => {
     if (profile!.role !== 'client') return setErr('Switch to a client account to post projects.');
-    if (!budget || !time) return setErr('Pick a budget and when you need it.');
-    const b = BUDGETS.find((x) => x.label === budget)!, d = TIMES.find((x) => x.label === time)!;
     const extra = note.trim();
-    const description = `${service} for a ${prop.toLowerCase()} in ${area}. Budget ${budget}, ${time.toLowerCase()}.` + (style ? ` Style: ${style}.` : '') + (extra ? `\n\n${extra}` : '');
+    const description = `${service} for a ${prop.toLowerCase()} in ${area}. Budget and timing to be agreed at the site visit.` + (style ? ` Style: ${style}.` : '') + (extra ? `\n\n${extra}` : '');
     setBusy(true); setErr('');
     const { data, error } = await supabase.from('projects').insert({
       owner_id: profile!.id, title: `${service} – ${area}`.slice(0, 120), service, area, prop_type: prop,
-      budget: b.value, days: d.days, permit: 'Not sure — contractor to advise', design: service.startsWith('Interior'),
+      budget: SITE_VISIT_BUDGET, days: SITE_VISIT_DAYS, permit: 'Not sure — contractor to advise', design: service.startsWith('Interior'),
       description, photos,
     }).select('id').single();
     setBusy(false);
@@ -137,7 +118,7 @@ export default function PostJob() {
 
   const Steps = () => (
     <Row style={{ gap: 6 }}>
-      {[1, 2, 3, 4].map((n) => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.accent : t.muted }} />)}
+      {[1, 2, 3].map((n) => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.accent : t.muted }} />)}
     </Row>
   );
   const Back = () => (
@@ -221,23 +202,12 @@ export default function PostJob() {
           <Text style={{ color: t.text, fontWeight: '700' }}>{uploading ? 'Uploading…' : 'Add photos of the space'}</Text>
         </Pressable> : null}
       </Card>
+      <Field label="Anything else? (optional)" value={note} onChangeText={setNote} multiline placeholder="e.g. Replace tiles and fix the shower" />
+      <Card><Row><Ionicons name="calendar-outline" size={22} color={t.accent} /><Body style={{ flex: 1 }}>We'll agree the budget and timing with you at the free site visit.</Body></Row></Card>
       {err ? <Notice tone="error" text={err} /> : null}
-      <Button title="Next" onPress={() => { setErr(''); setStep(4); }} />
+      <Button title="Post my project" onPress={publish} busy={busy} />
     </Screen>
   );
 
-  return (
-    <Screen>
-      <Steps /><Back />
-      <Display>Budget and timing</Display>
-      <Body muted>Tap a picture. A rough idea is fine.</Body>
-      <Label muted>Budget</Label>
-      <Pick items={BUDGETS.map((b, i) => ({ label: b.label, icon: BUDGET_ICONS[i] }))} value={budget} onPick={setBudget} />
-      <Label muted>When?</Label>
-      <Pick items={TIMES.map((x, i) => ({ label: x.label, icon: TIME_ICONS[i] }))} value={time} onPick={setTime} />
-      <Field label="Anything else? (optional)" value={note} onChangeText={setNote} multiline placeholder="e.g. Replace tiles and fix the shower" />
-      {err ? <Notice tone="error" text={err} /> : null}
-      <Button title="Post my project" onPress={publish} busy={busy} disabled={!budget || !time} />
-    </Screen>
-  );
+  return null;
 }

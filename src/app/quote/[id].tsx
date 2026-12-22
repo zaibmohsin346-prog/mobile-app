@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Body, Button, Chips, Field, Label, Loading, Notice, Row, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { aed } from '@/lib/format';
+import { aed, budgetText, daysText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Project, Quote } from '@/lib/types';
 
@@ -43,9 +43,9 @@ export default function QuoteForm() {
   return (
     <Screen edges={[]}>
       <Title>{p.title}</Title>
-      <Body muted>{p.area} · client budget {aed(p.budget)} · {p.days} days</Body>
+      <Body muted>{p.area} · client budget {budgetText(p.budget)} · {daysText(p.days)}</Body>
       <Row>
-        <View style={{ flex: 1 }}><Field label="Price (AED)" value={f.price} onChangeText={(v) => setF({ ...f, price: v })} keyboardType="number-pad" placeholder={String(p.budget)} /></View>
+        <View style={{ flex: 1 }}><Field label="Price (AED)" value={f.price} onChangeText={(v) => setF({ ...f, price: v })} keyboardType="number-pad" placeholder={p.budget > 100 ? String(p.budget) : "e.g. 25000"} /></View>
         <View style={{ flex: 1 }}><Field label="Days" value={f.days} onChangeText={(v) => setF({ ...f, days: v })} keyboardType="number-pad" placeholder={String(p.days)} /></View>
       </Row>
       <Label muted>Warranty</Label>

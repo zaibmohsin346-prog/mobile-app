@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Body, Button, Card, Display, Empty, Greeting, Label, Row, Screen, Small, Stat, StoredImage, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { aed, STAGES } from '@/lib/format';
+import { aed, STAGES, budgetText } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { useT } from '@/lib/theme';
 import type { Project } from '@/lib/types';
@@ -54,7 +54,7 @@ export default function ClientHome() {
               <Badge text={badge} tone={tone} />
             </Row>
             <Row>
-              <Stat label={p.award_price ? 'Awarded' : 'Budget'} value={aed(p.award_price ?? p.budget)} />
+              <Stat label={p.award_price ? 'Awarded' : 'Budget'} value={p.award_price ? aed(p.award_price) : budgetText(p.budget)} />
               <Stat label={p.awarded_to ? 'Stage' : 'Timeline'} value={p.awarded_to ? (p.status === 'done' ? 'Handed over' : STAGES[p.stage]) : `${p.days} days`} />
             </Row>
           </Card>

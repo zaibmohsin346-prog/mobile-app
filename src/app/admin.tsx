@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import { Badge, Body, Button, Card, Chips, Empty, Field, Row, Screen, Small, Stat, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { aed, ago } from '@/lib/format';
+import { aed, ago, budgetText } from '@/lib/format';
 import { callFn, supabase } from '@/lib/supabase';
 import type { Dispute, Project, Verification } from '@/lib/types';
 
@@ -91,7 +91,7 @@ export default function Admin() {
       {tab === 'Projects' ? ps.map((p) => (
         <Card key={p.id}>
           <Row style={{ justifyContent: 'space-between' }}><Title>{p.title}</Title><Badge text={p.dispute_open ? 'dispute' : p.status} tone={p.dispute_open ? 'error' : 'muted'} /></Row>
-          <Small muted>{p.area} · {aed(p.award_price ?? p.budget)} · {ago(p.created_at)}</Small>
+          <Small muted>{p.area} · {(p.award_price ? aed(p.award_price) : budgetText(p.budget))} · {ago(p.created_at)}</Small>
         </Card>
       )) : null}
     </Screen>
