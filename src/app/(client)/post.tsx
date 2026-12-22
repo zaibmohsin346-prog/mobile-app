@@ -1,24 +1,64 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Body, Button, Card, Chips, Display, Field, Label, Notice, Row, Screen, Small, StoredImage } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { pickPhotos } from '@/lib/files';
-import { AREAS, PROP_TYPES, SERVICES } from '@/lib/format';
+import { AREAS, PROP_TYPES } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { useT } from '@/lib/theme';
 
-const PERMITS = ['Dubai Municipality + Community NOC', 'Community developer NOC', 'Trakhees / DDA fit-out', 'Not sure — contractor to advise'];
+type Icon = keyof typeof Ionicons.glyphMap;
+// The most asked-for jobs first, each with a picture-like icon.
+const TILES: { name: string; icon: Icon }[] = [
+  { name: 'Kitchen renovation', icon: 'restaurant-outline' },
+  { name: 'Bathroom renovation', icon: 'water-outline' },
+  { name: 'Full home renovation', icon: 'home-outline' },
+  { name: 'Painting', icon: 'color-palette-outline' },
+  { name: 'AC / MEP', icon: 'snow-outline' },
+  { name: 'Plumbing', icon: 'construct-outline' },
+  { name: 'Electrical', icon: 'flash-outline' },
+  { name: 'Joinery & carpentry', icon: 'hammer-outline' },
+  { name: 'Interior design & lighting', icon: 'bulb-outline' },
+  { name: 'Office & commercial fit-out', icon: 'business-outline' },
+  { name: 'Landscaping', icon: 'leaf-outline' },
+  { name: 'Swimming pools', icon: 'water' },
+  { name: 'Smart home upgrades', icon: 'phone-portrait-outline' },
+  { name: 'Annual maintenance', icon: 'calendar-outline' },
+  { name: 'Pergolas & shades', icon: 'umbrella-outline' },
+  { name: 'Facade & cladding', icon: 'grid-outline' },
+];
+const BUDGETS: { label: string; value: number }[] = [
+  { label: 'Under AED 5,000', value: 5000 },
+  { label: 'AED 5,000 – 20,000', value: 20000 },
+  { label: 'AED 20,000 – 50,000', value: 50000 },
+  { label: 'AED 50,000 – 150,000', value: 150000 },
+  { label: 'Over AED 150,000', value: 300000 },
+];
+const TIMES: { label: string; days: number }[] = [
+  { label: 'As soon as possible', days: 14 },
+  { label: 'Within a month', days: 30 },
+  { label: 'In 1–3 months', days: 90 },
+  { label: "I'm flexible", days: 120 },
+];
 
 export default function PostJob() {
   const { profile } = useAuth();
   const t = useT();
-  const [f, setF] = useState({ title: '', service: SERVICES[0], area: AREAS[0], prop: 'Villa', budget: '', days: '', permit: PERMITS[3], design: false, desc: '' });
+  const [step, setStep] = useState(1);
+  const [service, setService] = useState('');
+  const [area, setArea] = useState(AREAS[0]);
+  const [prop, setProp] = useState('Villa');
+  const [note, setNote] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const [budget, setBudget] = useState('');
+  const [time, setTime] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState('');
-  const set = (k: keyof typeof f) => (v: any) => setF((o) => ({ ...o, [k]: v }));
+
+  const reset = () => { setStep(1); setService(''); setNote(''); setPhotos([]); setBudget(''); setTime(''); setErr(''); };
 
   const add = async () => {
     setUploading(true);
@@ -26,39 +66,65 @@ export default function PostJob() {
     catch { setErr('A photo could not be uploaded. Try again.'); }
     setUploading(false);
   };
+
   const publish = async () => {
-    const budget = Number(f.budget), days = Number(f.days);
-    const bad = profile!.role !== 'client' ? 'Switch to a client account to post projects.' : f.title.trim().length < 5 ? 'Give the project a short title.'
-      : !(budget >= 100) ? 'Enter a budget of at least AED 100.' : !(days >= 1) ? 'Enter a timeline in days.' : f.desc.trim().length < 20 ? 'Describe the work in a sentence or two.' : '';
-    if (bad) return setErr(bad);
+    if (profile!.role !== 'client') return setErr('Switch to a client account to post projects.');
+    if (!budget || !time) return setErr('Pick a budget and when you need it.');
+    const b = BUDGETS.find((x) => x.label === budget)!, d = TIMES.find((x) => x.label === time)!;
+    const extra = note.trim();
+    const description = `${service} for a ${prop.toLowerCase()} in ${area}. Budget ${budget}, ${time.toLowerCase()}.` + (extra ? `\n\n${extra}` : '');
     setBusy(true); setErr('');
     const { data, error } = await supabase.from('projects').insert({
-      owner_id: profile!.id, title: f.title.trim(), service: f.service, area: f.area, prop_type: f.prop, budget, days,
-      permit: f.permit, design: f.design, description: f.desc.trim(), photos,
+      owner_id: profile!.id, title: `${service} – ${area}`.slice(0, 120), service, area, prop_type: prop,
+      budget: b.value, days: d.days, permit: 'Not sure — contractor to advise', design: service.startsWith('Interior'),
+      description, photos,
     }).select('id').single();
     setBusy(false);
     if (error) return setErr(error.message);
-    setF((o) => ({ ...o, title: '', budget: '', days: '', desc: '' })); setPhotos([]);
+    reset();
     router.push(`/project/${data.id}`);
   };
 
-  return (
+  const Steps = () => (
+    <Row style={{ gap: 6 }}>
+      {[1, 2, 3].map((n) => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.accent : t.muted }} />)}
+    </Row>
+  );
+  const Back = () => (
+    <Pressable onPress={() => { setErr(''); setStep(step - 1); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Ionicons name="chevron-back" size={18} color={t.sub} /><Small muted>Back</Small>
+    </Pressable>
+  );
+
+  if (step === 1) return (
     <Screen>
-      <Display>Post a project</Display>
-      <Body muted>Under three minutes. Only verified contractors in your trade and area can quote.</Body>
-      <Field label="Project title" value={f.title} onChangeText={set('title')} placeholder="Full kitchen & island remodel" />
-      <Label muted>Service</Label><Chips items={SERVICES} value={[f.service]} onChange={(v) => set('service')(v[0])} />
-      <Label muted>Area</Label><Chips items={AREAS} value={[f.area]} onChange={(v) => set('area')(v[0])} />
-      <Label muted>Property</Label><Chips items={PROP_TYPES} value={[f.prop]} onChange={(v) => set('prop')(v[0])} />
-      <Row>
-        <View style={{ flex: 1 }}><Field label="Budget (AED)" value={f.budget} onChangeText={set('budget')} keyboardType="number-pad" placeholder="85000" /></View>
-        <View style={{ flex: 1 }}><Field label="Timeline (days)" value={f.days} onChangeText={set('days')} keyboardType="number-pad" placeholder="45" /></View>
-      </Row>
-      <Label muted>Permits</Label><Chips items={PERMITS} value={[f.permit]} onChange={(v) => set('permit')(v[0])} />
-      <Row style={{ justifyContent: 'space-between' }}><Body>Include interior design & lighting</Body><Switch value={f.design} onValueChange={set('design')} trackColor={{ true: t.accent }} /></Row>
-      <Field label="Description" value={f.desc} onChangeText={set('desc')} multiline placeholder="What needs doing, current condition, finishes you like, access times…" />
+      <Steps />
+      <Display>What do you need?</Display>
+      <Body muted>Tap one. Only verified contractors will quote.</Body>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {TILES.map((s) => (
+          <Pressable key={s.name} accessibilityRole="button" onPress={() => { setService(s.name); setStep(2); }}
+            style={({ pressed }) => ({ width: '48%', minHeight: 104, padding: 14, borderRadius: 18, gap: 10, justifyContent: 'space-between',
+              backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: t.muted }}>
+              <Ionicons name={s.icon} size={22} color={t.accent} />
+            </View>
+            <Text style={{ color: t.text, fontSize: 15, fontWeight: '600' }}>{s.name}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Screen>
+  );
+
+  if (step === 2) return (
+    <Screen>
+      <Steps /><Back />
+      <Display>Where is it?</Display>
+      <Body muted>{service}</Body>
+      <Label muted>Area</Label><Chips items={AREAS} value={[area]} onChange={(v) => setArea(v[0])} />
+      <Label muted>Property</Label><Chips items={PROP_TYPES} value={[prop]} onChange={(v) => setProp(v[0])} />
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '600' }}>Photos ({photos.length}/8)</Body><Small muted>Helps contractors quote accurately</Small></Row>
+        <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '600' }}>Photos (optional)</Body><Small muted>{photos.length}/8</Small></Row>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {photos.map((p) => (
             <Pressable key={p} onPress={() => setPhotos((o) => o.filter((x) => x !== p))} accessibilityLabel="Remove photo">
@@ -66,11 +132,23 @@ export default function PostJob() {
             </Pressable>
           ))}
         </View>
-        {photos.length < 8 ? <Button title="Add photos" kind="secondary" onPress={add} busy={uploading} /> : null}
-        {photos.length ? <Small muted>Tap a photo to remove it.</Small> : null}
+        {photos.length < 8 ? <Button title="Add photos" icon="camera-outline" kind="secondary" onPress={add} busy={uploading} /> : null}
       </Card>
       {err ? <Notice tone="error" text={err} /> : null}
-      <Button title="Publish project" onPress={publish} busy={busy} />
+      <Button title="Next" onPress={() => { setErr(''); setStep(3); }} />
+    </Screen>
+  );
+
+  return (
+    <Screen>
+      <Steps /><Back />
+      <Display>Budget and timing</Display>
+      <Body muted>A rough idea is fine. Contractors will send exact quotes.</Body>
+      <Label muted>Budget</Label><Chips items={BUDGETS.map((b) => b.label)} value={budget ? [budget] : []} onChange={(v) => setBudget(v[0])} />
+      <Label muted>When?</Label><Chips items={TIMES.map((x) => x.label)} value={time ? [time] : []} onChange={(v) => setTime(v[0])} />
+      <Field label="Anything else? (optional)" value={note} onChangeText={setNote} multiline placeholder="e.g. Replace tiles and fix the shower" />
+      {err ? <Notice tone="error" text={err} /> : null}
+      <Button title="Post my project" onPress={publish} busy={busy} disabled={!budget || !time} />
     </Screen>
   );
 }
