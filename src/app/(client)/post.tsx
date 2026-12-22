@@ -3,10 +3,10 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Body, Button, Card, Chips, Display, Field, Label, Notice, Row, Screen, Small, StoredImage } from '@/components/ui';
+import { Body, Button, Card, Display, Field, Label, Notice, Row, Screen, Small, StoredImage } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { pickPhotos } from '@/lib/files';
-import { AREAS, PROP_TYPES } from '@/lib/format';
+import { AREAS } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { useT } from '@/lib/theme';
 
@@ -52,6 +52,36 @@ const TIMES: { label: string; days: number }[] = [
   { label: 'In 1–3 months', days: 90 },
   { label: "I'm flexible", days: 120 },
 ];
+
+const PROPS: { label: string; icon: Icon }[] = [
+  { label: 'Villa', icon: 'home' }, { label: 'Apartment', icon: 'business' }, { label: 'Office', icon: 'briefcase' },
+  { label: 'Hotel', icon: 'bed' }, { label: 'Retail', icon: 'storefront' },
+];
+const BUDGET_ICONS: Icon[] = ['wallet-outline', 'cash-outline', 'cash', 'diamond-outline', 'diamond'];
+const TIME_ICONS: Icon[] = ['flash', 'calendar', 'calendar-outline', 'time-outline'];
+
+// A grid of big tappable picture cards. The chosen one gets a gold border and tick.
+function Pick({ items, value, onPick, cols = 2 }: { items: { label: string; icon: Icon; sub?: string }[]; value: string; onPick: (v: string) => void; cols?: number }) {
+  const t = useT();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {items.map((it) => {
+        const on = it.label === value;
+        return (
+          <Pressable key={it.label} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(it.label)}
+            style={({ pressed }) => ({ width: cols === 3 ? '31%' : '48%', minHeight: cols === 3 ? 96 : 112, padding: 12, borderRadius: 18, gap: 8,
+              alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.muted : t.surface,
+              borderWidth: on ? 2.5 : 1, borderColor: on ? t.accent : t.border, opacity: pressed ? 0.75 : 1 })}>
+            {on ? <Ionicons name="checkmark-circle" size={20} color={t.accent} style={{ position: 'absolute', top: 8, right: 8 }} /> : null}
+            <Ionicons name={it.icon} size={cols === 3 ? 28 : 34} color={t.accent} />
+            <Text style={{ color: t.text, fontSize: cols === 3 ? 13 : 14, fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>{it.label}</Text>
+            {it.sub ? <Text style={{ color: t.sub, fontSize: 12, textAlign: 'center' }}>{it.sub}</Text> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function PostJob() {
   const { profile } = useAuth();
@@ -110,7 +140,7 @@ export default function PostJob() {
     <Screen>
       <Steps />
       <Display>What do you need?</Display>
-      <Body muted>Tap one. Only verified contractors will quote.</Body>
+      <Body muted>Tap a picture.</Body>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {PHOTOS.map((s) => (
           <Pressable key={s.name} accessibilityRole="button" accessibilityLabel={s.name} onPress={() => { setService(s.name); setStep(2); }}
@@ -140,9 +170,11 @@ export default function PostJob() {
     <Screen>
       <Steps /><Back />
       <Display>Where is it?</Display>
-      <Body muted>{service}</Body>
-      <Label muted>Area</Label><Chips items={AREAS} value={[area]} onChange={(v) => setArea(v[0])} />
-      <Label muted>Property</Label><Chips items={PROP_TYPES} value={[prop]} onChange={(v) => setProp(v[0])} />
+      <Body muted>{service} · tap a picture</Body>
+      <Label muted>Type of place</Label>
+      <Pick items={PROPS} value={prop} onPick={setProp} cols={3} />
+      <Label muted>Area</Label>
+      <Pick items={AREAS.map((a) => ({ label: a, icon: 'location' as Icon }))} value={area} onPick={setArea} cols={3} />
       <Card>
         <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '600' }}>Photos (optional)</Body><Small muted>{photos.length}/8</Small></Row>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -152,7 +184,11 @@ export default function PostJob() {
             </Pressable>
           ))}
         </View>
-        {photos.length < 8 ? <Button title="Add photos" icon="camera-outline" kind="secondary" onPress={add} busy={uploading} /> : null}
+        {photos.length < 8 ? <Pressable onPress={add} disabled={uploading} accessibilityRole="button"
+          style={{ height: 96, borderRadius: 16, borderWidth: 2, borderStyle: 'dashed', borderColor: t.accent, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Ionicons name="camera" size={32} color={t.accent} />
+          <Text style={{ color: t.text, fontWeight: '700' }}>{uploading ? 'Uploading…' : 'Add photos of the space'}</Text>
+        </Pressable> : null}
       </Card>
       {err ? <Notice tone="error" text={err} /> : null}
       <Button title="Next" onPress={() => { setErr(''); setStep(3); }} />
@@ -163,9 +199,11 @@ export default function PostJob() {
     <Screen>
       <Steps /><Back />
       <Display>Budget and timing</Display>
-      <Body muted>A rough idea is fine. Contractors will send exact quotes.</Body>
-      <Label muted>Budget</Label><Chips items={BUDGETS.map((b) => b.label)} value={budget ? [budget] : []} onChange={(v) => setBudget(v[0])} />
-      <Label muted>When?</Label><Chips items={TIMES.map((x) => x.label)} value={time ? [time] : []} onChange={(v) => setTime(v[0])} />
+      <Body muted>Tap a picture. A rough idea is fine.</Body>
+      <Label muted>Budget</Label>
+      <Pick items={BUDGETS.map((b, i) => ({ label: b.label, icon: BUDGET_ICONS[i] }))} value={budget} onPick={setBudget} />
+      <Label muted>When?</Label>
+      <Pick items={TIMES.map((x, i) => ({ label: x.label, icon: TIME_ICONS[i] }))} value={time} onPick={setTime} />
       <Field label="Anything else? (optional)" value={note} onChangeText={setNote} multiline placeholder="e.g. Replace tiles and fix the shower" />
       {err ? <Notice tone="error" text={err} /> : null}
       <Button title="Post my project" onPress={publish} busy={busy} disabled={!budget || !time} />
