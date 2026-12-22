@@ -39,6 +39,15 @@ const TILES: { name: string; icon: Icon }[] = [
   { name: 'Pergolas & shades', icon: 'umbrella-outline' },
   { name: 'Facade & cladding', icon: 'grid-outline' },
 ];
+// Drawn pictures of the same room in each style, so clients show what they like.
+const STYLES: { name: string; img: number }[] = [
+  { name: 'Modern', img: require('../../../assets/styles/modern.jpg') },
+  { name: 'Classic', img: require('../../../assets/styles/classic.jpg') },
+  { name: 'Arabic majlis', img: require('../../../assets/styles/arabic.jpg') },
+  { name: 'Minimal', img: require('../../../assets/styles/minimal.jpg') },
+  { name: 'Industrial', img: require('../../../assets/styles/industrial.jpg') },
+  { name: 'Scandinavian', img: require('../../../assets/styles/scandi.jpg') },
+];
 const BUDGETS: { label: string; value: number }[] = [
   { label: 'Under AED 5,000', value: 5000 },
   { label: 'AED 5,000 – 20,000', value: 20000 },
@@ -88,6 +97,7 @@ export default function PostJob() {
   const t = useT();
   const [step, setStep] = useState(1);
   const [service, setService] = useState('');
+  const [style, setStyle] = useState('');
   const [area, setArea] = useState(AREAS[0]);
   const [prop, setProp] = useState('Villa');
   const [note, setNote] = useState('');
@@ -98,7 +108,7 @@ export default function PostJob() {
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState('');
 
-  const reset = () => { setStep(1); setService(''); setNote(''); setPhotos([]); setBudget(''); setTime(''); setErr(''); };
+  const reset = () => { setStep(1); setService(''); setStyle(''); setNote(''); setPhotos([]); setBudget(''); setTime(''); setErr(''); };
 
   const add = async () => {
     setUploading(true);
@@ -112,7 +122,7 @@ export default function PostJob() {
     if (!budget || !time) return setErr('Pick a budget and when you need it.');
     const b = BUDGETS.find((x) => x.label === budget)!, d = TIMES.find((x) => x.label === time)!;
     const extra = note.trim();
-    const description = `${service} for a ${prop.toLowerCase()} in ${area}. Budget ${budget}, ${time.toLowerCase()}.` + (extra ? `\n\n${extra}` : '');
+    const description = `${service} for a ${prop.toLowerCase()} in ${area}. Budget ${budget}, ${time.toLowerCase()}.` + (style ? ` Style: ${style}.` : '') + (extra ? `\n\n${extra}` : '');
     setBusy(true); setErr('');
     const { data, error } = await supabase.from('projects').insert({
       owner_id: profile!.id, title: `${service} – ${area}`.slice(0, 120), service, area, prop_type: prop,
@@ -127,7 +137,7 @@ export default function PostJob() {
 
   const Steps = () => (
     <Row style={{ gap: 6 }}>
-      {[1, 2, 3].map((n) => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.accent : t.muted }} />)}
+      {[1, 2, 3, 4].map((n) => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n <= step ? t.accent : t.muted }} />)}
     </Row>
   );
   const Back = () => (
@@ -169,6 +179,27 @@ export default function PostJob() {
   if (step === 2) return (
     <Screen>
       <Steps /><Back />
+      <Display>Which style do you like?</Display>
+      <Body muted>Tap a picture. Contractors will see your choice.</Body>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {STYLES.map((s) => (
+          <Pressable key={s.name} accessibilityRole="button" accessibilityLabel={s.name} onPress={() => { setStyle(s.name); setStep(3); }}
+            style={({ pressed }) => ({ width: '48%', aspectRatio: 4 / 3, borderRadius: 18, overflow: 'hidden', opacity: pressed ? 0.8 : 1,
+              borderWidth: style === s.name ? 3 : 0, borderColor: t.accent })}>
+            <Image source={s.img} contentFit="cover" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 8, backgroundColor: 'rgba(15,23,42,0.62)' }}>
+              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{s.name}</Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+      <Button title="Not sure — skip" kind="secondary" onPress={() => { setStyle(''); setStep(3); }} />
+    </Screen>
+  );
+
+  if (step === 3) return (
+    <Screen>
+      <Steps /><Back />
       <Display>Where is it?</Display>
       <Body muted>{service} · tap a picture</Body>
       <Label muted>Type of place</Label>
@@ -191,7 +222,7 @@ export default function PostJob() {
         </Pressable> : null}
       </Card>
       {err ? <Notice tone="error" text={err} /> : null}
-      <Button title="Next" onPress={() => { setErr(''); setStep(3); }} />
+      <Button title="Next" onPress={() => { setErr(''); setStep(4); }} />
     </Screen>
   );
 
