@@ -1,0 +1,60 @@
+# Builds the iPhone app on Expo and sends it to TestFlight.
+# One-time setup in GitHub → Settings → Secrets and variables → Actions:
+#   Secret   ASC_API_KEY_P8    (whole text of the AuthKey_XXXX.p8 file from App Store Connect)
+#   Variable ASC_KEY_ID        (Key ID shown next to the key)
+#   Variable ASC_ISSUER_ID     (Issuer ID at the top of the Keys page)
+#   Variable APPLE_TEAM_ID     (developer.apple.com → Membership → Team ID)
+#   Variable ASC_APP_ID        (App Store Connect → your app → App Information → Apple ID, digits)
+# Uses the same EXPO_TOKEN secret and EXPO_PUBLIC_* variables as the Android workflow.
+name: iPhone TestFlight
+on: workflow_dispatch
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_ASC_API_KEY_PATH: ${{ github.workspace }}/asc.p8
+      EXPO_ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+      EXPO_ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: expo/expo-github-action@v8
+        with: { eas-version: latest, token: '${{ secrets.EXPO_TOKEN }}' }
+      - run: npm ci
+      - name: Check setup
+        run: |
+          for n in ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID ASC_APP_ID; do
+            [ -n "${!n}" ] || { echo "::error::Missing repository variable $n"; exit 1; }
+          done
+          [ -n "$P8" ] || { echo "::error::Missing secret ASC_API_KEY_P8"; exit 1; }
+          printf '%s\n' "$P8" > asc.p8
+          node -e 'const f="eas.json",j=require("./"+f);j.submit.production.ios={ascAppId:process.env.ASC_APP_ID,ascApiKeyPath:"./asc.p8",ascApiKeyId:process.env.ASC_KEY_ID,ascApiKeyIssuerId:process.env.ASC_ISSUER_ID};require("fs").writeFileSync(f,JSON.stringify(j,null,2))'
+        env:
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+      - name: Link the Expo project
+        run: eas init --non-interactive --force
+      - name: Send the app's public settings to Expo
+        run: |
+          for n in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY; do
+            eas env:create --environment production --name "$n" --value "${!n}" --visibility plaintext --force --non-interactive
+          done
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+      - name: Build the iPhone app and send it to TestFlight
+        run: eas build --platform ios --profile production --non-interactive --wait --auto-submit
+      - name: Next step
+        run: |
+          echo "### iPhone build sent to TestFlight" >> $GITHUB_STEP_SUMMARY
+          echo "In about 15 minutes it appears in App Store Connect → your app → TestFlight. Add testers there, or turn on a Public Link." >> $GITHUB_STEP_SUMMARY
+      - if: always()
+        run: rm -f asc.p8
