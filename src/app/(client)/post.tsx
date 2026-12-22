@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -10,6 +11,15 @@ import { supabase } from '@/lib/supabase';
 import { useT } from '@/lib/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
+// Big photo cards for the most common jobs, so clients just tap a picture.
+const PHOTOS: { name: string; img: number }[] = [
+  { name: 'Kitchen renovation', img: require('../../../assets/services/kitchen.jpg') },
+  { name: 'Bathroom renovation', img: require('../../../assets/services/bath.jpg') },
+  { name: 'Full home renovation', img: require('../../../assets/services/living.jpg') },
+  { name: 'Interior design & lighting', img: require('../../../assets/services/lobby.jpg') },
+  { name: 'Office & commercial fit-out', img: require('../../../assets/services/office.jpg') },
+  { name: 'Pergolas & shades', img: require('../../../assets/services/pergola.jpg') },
+];
 // The most asked-for jobs first, each with a picture-like icon.
 const TILES: { name: string; icon: Icon }[] = [
   { name: 'Kitchen renovation', icon: 'restaurant-outline' },
@@ -102,14 +112,24 @@ export default function PostJob() {
       <Display>What do you need?</Display>
       <Body muted>Tap one. Only verified contractors will quote.</Body>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {TILES.map((s) => (
-          <Pressable key={s.name} accessibilityRole="button" onPress={() => { setService(s.name); setStep(2); }}
-            style={({ pressed }) => ({ width: '48%', minHeight: 104, padding: 14, borderRadius: 18, gap: 10, justifyContent: 'space-between',
-              backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: t.muted }}>
-              <Ionicons name={s.icon} size={22} color={t.accent} />
+        {PHOTOS.map((s) => (
+          <Pressable key={s.name} accessibilityRole="button" accessibilityLabel={s.name} onPress={() => { setService(s.name); setStep(2); }}
+            style={({ pressed }) => ({ width: '48%', height: 150, borderRadius: 18, overflow: 'hidden', opacity: pressed ? 0.8 : 1 })}>
+            <Image source={s.img} contentFit="cover" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: 'rgba(15,23,42,0.62)' }}>
+              <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }} numberOfLines={2}>{s.name}</Text>
             </View>
-            <Text style={{ color: t.text, fontSize: 15, fontWeight: '600' }}>{s.name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Label muted>More services</Label>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {TILES.filter((x) => !PHOTOS.some((p) => p.name === x.name)).map((s) => (
+          <Pressable key={s.name} accessibilityRole="button" onPress={() => { setService(s.name); setStep(2); }}
+            style={({ pressed }) => ({ width: '31%', minHeight: 92, padding: 10, borderRadius: 16, gap: 8, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: t.surface, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
+            <Ionicons name={s.icon} size={26} color={t.accent} />
+            <Text style={{ color: t.text, fontSize: 12, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>{s.name}</Text>
           </Pressable>
         ))}
       </View>
