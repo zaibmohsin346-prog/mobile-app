@@ -436,3 +436,15 @@ alter table public.projects drop constraint if exists projects_awarded_to_fkey,
 alter table public.disputes alter column raised_by drop not null;
 alter table public.disputes drop constraint if exists disputes_raised_by_fkey,
   add constraint disputes_raised_by_fkey foreign key (raised_by) references public.profiles on delete set null;
+-- New Supabase projects no longer grant table access to the API roles
+-- automatically. Grant it here; row level security still decides which rows
+-- each user can see or change.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to authenticated, service_role;
+alter default privileges in schema public grant execute on functions to authenticated, service_role;
