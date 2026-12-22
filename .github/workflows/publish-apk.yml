@@ -13,6 +13,7 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
       - name: Download latest Android build
         run: |
           eas build:list --platform android --status finished --limit 1 --json --non-interactive > list.json
