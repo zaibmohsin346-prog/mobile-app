@@ -27,7 +27,7 @@ export default function ClientHome() {
   return (
     <Screen onRefresh={load}>
       <Greeting name={profile!.name} onBell={() => load()} />
-      <Display>Hi, {profile!.name.split(' ')[0]}{'\n'}Welcome back</Display>
+      <Display>What are we{'\n'}building today?</Display>
       <Row>
         <Stat label="Projects" value={String(list?.length ?? '–')} />
         <Stat label="New quotes" value={String(quotes)} />
